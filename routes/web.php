@@ -1,7 +1,3 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-Route::get('/', function () {
-    return view('welcome');
-});
+// Rotas Web removidas propositalmente: este projeto é exclusivamente uma API REST (routes/api.php).
