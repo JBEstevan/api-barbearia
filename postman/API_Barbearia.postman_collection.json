@@ -1,0 +1,916 @@
+{
+  "info": {
+    "_postman_id": "99b1fce4-2d3e-445d-ba06-56e4206aeadf",
+    "name": "API Barbearia (Laravel + Sanctum)",
+    "description": "Coleção de testes da API REST de Barbearia (Laravel 12 + Sanctum). O login e o cadastro salvam o token Bearer em {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_recepcionista",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Autenticação (Sanctum)",
+      "item": [
+        {
+          "name": "Login (Gera Token Bearer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const json = pm.response.json();",
+                  "    if (json.data && json.data.token) {",
+                  "        pm.collectionVariables.set('token', json.data.token);",
+                  "        pm.environment.set('token', json.data.token);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@barbearia.com\",\n  \"password\": \"password\",\n  \"device_name\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Autentica com o admin padrão e salva o token em {{token}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar Novo Usuário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const json = pm.response.json();",
+                  "    if (json.data && json.data.token) {",
+                  "        pm.collectionVariables.set('token', json.data.token);",
+                  "        pm.environment.set('token', json.data.token);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Parceiro Integração\",\n  \"email\": \"parceiro@empresa.com\",\n  \"password\": \"SenhaForte123\",\n  \"password_confirmation\": \"SenhaForte123\",\n  \"perfil\": \"ADMINISTRADOR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Cadastra um usuário e retorna o token Bearer."
+          },
+          "response": []
+        },
+        {
+          "name": "Usuário Autenticado (Me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Alterar Senha",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"password\",\n  \"password\": \"NovaSenha123\",\n  \"password_confirmation\": \"NovaSenha123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout (Revogar Token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Barbeiros",
+      "item": [
+        {
+          "name": "Listar Barbeiros",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/barbeiros",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "barbeiros"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Criar Barbeiro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Rafael Mendes\",\n  \"telefone\": \"(42) 99876-5432\",\n  \"email\": \"rafael@barbearia.com\",\n  \"especialidade\": \"Navalhado e Pigmentação\",\n  \"ativo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/barbeiros",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "barbeiros"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar Barbeiro por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/barbeiros/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "barbeiros",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar Barbeiro",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Carlos Silva\",\n  \"telefone\": \"(42) 98888-1111\",\n  \"email\": \"carlos@barbearia.com\",\n  \"especialidade\": \"Degradê Navalhado e Barboterapia\",\n  \"ativo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/barbeiros/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "barbeiros",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir Barbeiro",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/barbeiros/2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "barbeiros",
+                "2"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Serviços",
+      "item": [
+        {
+          "name": "Listar Serviços",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/servicos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "servicos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Criar Serviço",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Sobrancelha na Navalha\",\n  \"preco\": 20.00,\n  \"duracao\": 15,\n  \"status\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/servicos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "servicos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar Serviço por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/servicos/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "servicos",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar Serviço",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Corte Tradicional Premium\",\n  \"preco\": 45.00,\n  \"duracao\": 35,\n  \"status\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/servicos/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "servicos",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir Serviço",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/servicos/2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "servicos",
+                "2"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Agendamentos",
+      "item": [
+        {
+          "name": "Listar Agendamentos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/agendamentos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "agendamentos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Criar Agendamento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_nome\": \"Lucas Andrade\",\n  \"cliente_telefone\": \"(42) 99555-4321\",\n  \"barbeiro_id\": 1,\n  \"servico_id\": 1,\n  \"data_hora\": \"2026-12-20 16:00:00\",\n  \"observacoes\": \"Preferência por máquina 1 nas laterais\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/agendamentos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "agendamentos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar Agendamento por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/agendamentos/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "agendamentos",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar Agendamento",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_nome\": \"Marcos Pereira Atualizado\",\n  \"cliente_telefone\": \"(42) 99123-4567\",\n  \"barbeiro_id\": 1,\n  \"servico_id\": 3,\n  \"data_hora\": \"2026-12-20 17:00:00\",\n  \"observacoes\": \"Alterado para combo completo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/agendamentos/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "agendamentos",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir Agendamento",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/agendamentos/2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "agendamentos",
+                "2"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Testes de Validação e Segurança",
+      "item": [
+        {
+          "name": "Acesso sem Token (Esperado: 401)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/barbeiros",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "barbeiros"
+              ]
+            },
+            "description": "Verifica bloqueio 401 quando enviado sem token Bearer."
+          },
+          "response": []
+        },
+        {
+          "name": "Criar Serviço com Preço Inválido (Esperado: 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Serviço Inválido\",\n  \"preco\": -10.00,\n  \"duracao\": 300\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/servicos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "servicos"
+              ]
+            },
+            "description": "Valida erro 422 para preço negativo e duração acima de 180 min."
+          },
+          "response": []
+        },
+        {
+          "name": "Agendamento em Horário Ocupado (Esperado: 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_nome\": \"Cliente Conflito\",\n  \"cliente_telefone\": \"(42) 99000-1111\",\n  \"barbeiro_id\": 1,\n  \"servico_id\": 1,\n  \"data_hora\": \"2026-12-20 16:00:00\",\n  \"observacoes\": \"Teste de conflito após criar agendamento às 16:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/agendamentos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "agendamentos"
+              ]
+            },
+            "description": "Testa conflito 409 ao agendar no mesmo horário de 'Criar Agendamento' (2026-12-20 16:00:00)."
+          },
+          "response": []
+        },
+        {
+          "name": "Login como Recepcionista (Gera token_recepcionista)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const json = pm.response.json();",
+                  "    if (json.data && json.data.token) {",
+                  "        pm.collectionVariables.set('token_recepcionista', json.data.token);",
+                  "        pm.environment.set('token_recepcionista', json.data.token);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"recepcionista@barbearia.com\",\n  \"password\": \"password\",\n  \"device_name\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Faz login como RECEPCIONISTA e salva em {{token_recepcionista}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Criar Barbeiro como Recepcionista - Policy (Esperado: 403)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_recepcionista}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Teste Sem Permissão\",\n  \"telefone\": \"(42) 99999-8888\",\n  \"email\": \"sempermissao@barbearia.com\",\n  \"especialidade\": \"Corte\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/barbeiros",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "barbeiros"
+              ]
+            },
+            "description": "Testa erro 403 da BarbeiroPolicy usando o token de recepcionista."
+          },
+          "response": []
+        },
+        {
+          "name": "Login com Senha Incorreta - Throttling (401 e 429 na 6ª tentativa)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"teste.bloqueio@barbearia.com\",\n  \"password\": \"senha_incorreta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Retorna 401 nas 5 primeiras tentativas erradas e 429 na 6ª tentativa."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
