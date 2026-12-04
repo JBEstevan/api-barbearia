@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -49,10 +50,22 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (AccessDeniedHttpException $e, Request $request) {
+            $defaultMessages = ['This action is unauthorized.', 'Access Denied.', ''];
+            $message = in_array($e->getMessage(), $defaultMessages, true)
+                ? 'Acesso negado. Você não possui permissão para realizar esta operação.'
+                : $e->getMessage();
+
             return response()->json([
                 'status' => 'error',
-                'message' => 'Acesso negado.',
+                'message' => $message,
             ], 403);
+        });
+
+        $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Muitas requisições realizadas. Aguarde antes de tentar novamente.',
+            ], 429);
         });
 
         $exceptions->render(function (MethodNotAllowedHttpException $e, Request $request) {

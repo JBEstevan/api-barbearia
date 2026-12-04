@@ -6,9 +6,6 @@ use Illuminate\Http\JsonResponse;
 
 trait ApiResponse
 {
-    /**
-     * Retorna uma resposta JSON padronizada de sucesso.
-     */
     protected function successResponse(
         mixed $data = null,
         string $message = 'Operação realizada com sucesso.',
@@ -21,9 +18,6 @@ trait ApiResponse
         ], $statusCode);
     }
 
-    /**
-     * Retorna uma resposta JSON padronizada de erro.
-     */
     protected function errorResponse(
         string $message,
         int $statusCode = 400,

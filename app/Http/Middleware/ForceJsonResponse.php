@@ -8,9 +8,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ForceJsonResponse
 {
-    /**
-     * Garante que todas as requisições da API recebam resposta JSON.
-     */
     public function handle(Request $request, Closure $next): Response
     {
         $request->headers->set('Accept', 'application/json');
